@@ -1,0 +1,37 @@
+ubuntu based system.
+
+sudo apt-get update -y
+wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+sudo dpkg -i amazon-cloudwatch-agent.deb
+
+# basic setup of agent config file.
+ubuntu@ip-172-31-19-19:~$ sudo nano /opt/aws/amazon-cloudwatch-agent/bin/config.json
+ubuntu@ip-172-31-19-19:~$ sudo cat /opt/aws/amazon-cloudwatch-agent/bin/config.json
+{
+  "metrics": {
+    "append_dimensions": {
+      "InstanceId": "${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "mem": {
+        "measurement": ["mem_used_percent"]
+      },
+      "disk": {
+        "measurement": ["used_percent"],
+        "resources": ["/"]
+      }
+    }
+  }
+}
+
+
+# start the cloudwatch agent.
+
+sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+-a fetch-config \
+-m ec2 \
+-c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json \
+-s
+
+# check the status of cloudwatch agent
+sudo systemctl status amazon-cloudwatch-agent
